@@ -492,6 +492,7 @@
       $("player-lobby-host").textContent = `Maître du jeu : ${player.host_name}`;
 
       $("player-lobby").classList.remove("hidden");
+	  $("player-join-panel").classList.add("hidden");
       $("player-game").classList.add("hidden");
 
       message("player-notice", `Bienvenue ${name} ! Participation enregistrée.`);

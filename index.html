@@ -100,13 +100,35 @@
   </button>
 
   <div id="host-revealed-answers" class="hidden">
-    <h3>LES RÉPONSES</h3>
-    <div id="host-answer-list"></div>
+
+  <div id="host-smell-reveal">
+    <h3>ODORAT TERMINÉ</h3>
+    <p>Tout le monde a terminé l'épreuve d'odorat.</p>
 
     <button class="btn btn-primary btn-full" id="host-next-stage">
-      PASSER À L'ÉTAPE SUIVANTE
+      PASSER À L'ÉPREUVE DU GOÛT
     </button>
   </div>
+
+  <div id="host-taste-reveal" class="hidden">
+    <p class="field-label">LE VRAI GOÛT DU PAQUET</p>
+    <div id="host-true-taste" class="true-taste-display"></div>
+
+    <button class="btn btn-primary btn-full" id="host-show-scores">
+      VOIR LES SCORES
+    </button>
+  </div>
+
+  <div id="host-results" class="hidden">
+    <h3>RÉSULTATS DE LA MANCHE</h3>
+    <div id="host-results-table"></div>
+
+    <button class="btn btn-primary btn-full" id="host-next-round">
+      PAQUET SUIVANT
+    </button>
+  </div>
+
+</div>
 
   <p class="notice" id="host-game-notice"></p>
 </div>
@@ -165,10 +187,8 @@
   </div>
 
   <div id="player-revealed" class="hidden">
-    <h3>LES RÉPONSES DE TOUS</h3>
-    <div id="player-answer-list"></div>
-    <p id="player-reveal-message"></p>
-  </div>
+  <div id="player-my-taste"></div>
+</div>
 
   <p class="notice" id="player-game-notice"></p>
 </div>

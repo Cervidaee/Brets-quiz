@@ -168,3 +168,58 @@ button:disabled {
 #player-answer-list .answer-card li::before {
   content: none;
 }
+/* Révélation des réponses du joueur */
+#player-my-taste {
+  min-height: 65svh;
+  background: #ffca05;
+  color: #171717;
+  border-radius: 18px;
+  padding: 28px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  text-align: center;
+}
+
+.my-taste-answer {
+  font-family: Bungee, sans-serif;
+  font-size: clamp(2rem, 9vw, 4rem);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+/* Vrai goût affiché au maître */
+.true-taste-display {
+  background: #ffca05;
+  color: #171717;
+  border: 3px solid #171717;
+  border-radius: 16px;
+  padding: 30px 16px;
+  margin: 20px 0;
+  text-align: center;
+  font-family: Bungee, sans-serif;
+  font-size: clamp(2rem, 8vw, 3.5rem);
+}
+
+/* Tableau des résultats */
+.results-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .82rem;
+}
+
+.results-table th,
+.results-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid #e8e4da;
+  text-align: left;
+  vertical-align: top;
+}
+
+.results-table th {
+  font-weight: 900;
+  background: #fff4d1;
+}

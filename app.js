@@ -1,15 +1,16 @@
 
 (() => {
+  const $ = (id) => document.getElementById(id);
   const screens = ["home-screen", "host-screen", "player-screen"];
 
   const show = (id) => {
     screens.forEach((screen) => {
-      document.getElementById(screen)?.classList.toggle("hidden", screen !== id);
+      $(screen)?.classList.toggle("hidden", screen !== id);
     });
   };
 
-  document.getElementById("show-host").addEventListener("click", () => show("host-screen"));
-  document.getElementById("show-player").addEventListener("click", () => show("player-screen"));
+  $("show-host").addEventListener("click", () => show("host-screen"));
+  $("show-player").addEventListener("click", () => show("player-screen"));
 
   document.querySelectorAll("[data-back]").forEach((button) => {
     button.addEventListener("click", () => show("home-screen"));
@@ -22,6 +23,9 @@
   let hostGameId = null;
   let playerSession = null;
   let lobbyTimer = null;
+  let currentPlayerStage = null;
+  let answerCount = 1;
+  let savedSmellCount = 1;
 
   if (configured && window.supabase?.createClient) {
     supabaseClient = window.supabase.createClient(
@@ -29,8 +33,6 @@
       config.SUPABASE_ANON_KEY
     );
   }
-
-  const $ = (id) => document.getElementById(id);
 
   function message(id, text, error = false) {
     const element = $(id);
@@ -49,20 +51,24 @@
     })[char]);
   }
 
-  function stopLobbyPolling() {
-    if (lobbyTimer) {
-      clearInterval(lobbyTimer);
-      lobbyTimer = null;
-    }
+  function stopPolling() {
+    if (lobbyTimer) clearInterval(lobbyTimer);
+    lobbyTimer = null;
   }
 
-  function startLobbyPolling(callback) {
-    stopLobbyPolling();
+  function startPolling(callback) {
+    stopPolling();
     callback();
     lobbyTimer = setInterval(callback, 2000);
   }
 
+  function getGame(data) {
+    return Array.isArray(data) ? data[0] : data;
+  }
+
+  // -------------------------
   // MAÎTRE DU JEU
+  // -------------------------
 
   function hostMessage(text, error = false) {
     message("host-notice", text, error);
@@ -71,16 +77,18 @@
   function setHostConnected(user) {
     $("host-login-panel").classList.add("hidden");
     $("host-create-panel").classList.remove("hidden");
-    $("host-connected").textContent = `Connecté : ${user.email || "Compte connecté"}`;
+    $("host-connected").textContent =
+      `Connecté : ${user.email || "Compte connecté"}`;
     hostMessage("Vous pouvez maintenant créer une partie.");
   }
 
   function setHostDisconnected() {
-    stopLobbyPolling();
+    stopPolling();
     hostGameId = null;
     $("host-login-panel").classList.remove("hidden");
     $("host-create-panel").classList.add("hidden");
     $("host-lobby").classList.add("hidden");
+    $("host-game").classList.add("hidden");
     $("created-game").classList.add("hidden");
     hostMessage("Connectez-vous pour créer une partie.");
   }
@@ -96,7 +104,7 @@
     const button = $("host-login");
 
     if (!email || !password) {
-      hostMessage("Renseignez votre adresse e-mail et votre mot de passe.", true);
+      hostMessage("Renseignez votre e-mail et votre mot de passe.", true);
       return;
     }
 
@@ -125,7 +133,6 @@
     if (!supabaseClient) return;
 
     const { error } = await supabaseClient.auth.signOut();
-
     if (error) {
       hostMessage(error.message, true);
       return;
@@ -158,8 +165,7 @@
 
       if (error) throw error;
 
-      const game = Array.isArray(data) ? data[0] : data;
-
+      const game = getGame(data);
       if (!game?.game_id || !game?.game_code) {
         throw new Error("Les informations de la partie n'ont pas été reçues.");
       }
@@ -170,10 +176,10 @@
       $("host-lobby-code").textContent = game.game_code;
       $("created-game").classList.remove("hidden");
       $("host-lobby").classList.remove("hidden");
+      $("host-game").classList.add("hidden");
 
       hostMessage("Partie créée. En attente des joueurs…");
-
-      startLobbyPolling(refreshHostLobby);
+      startPolling(refreshHostGame);
     } catch (error) {
       hostMessage(error.message || "Erreur pendant la création.", true);
     } finally {
@@ -182,44 +188,125 @@
     }
   });
 
-  async function refreshHostLobby() {
+  async function getLobby(gameId, token = null) {
+    const { data, error } = await supabaseClient.rpc("brets_get_lobby", {
+      p_game_id: gameId,
+      p_player_token: token
+    });
+
+    if (error) throw error;
+    return data;
+  }
+
+  async function refreshHostGame() {
     if (!supabaseClient || !hostGameId) return;
 
     try {
-      const { data, error } = await supabaseClient.rpc("brets_get_lobby", {
-        p_game_id: hostGameId,
-        p_player_token: null
-      });
-
-      if (error) throw error;
-
-      renderHostLobby(data);
+      const data = await getLobby(hostGameId);
+      renderHostGame(data);
     } catch (error) {
+      message("host-game-notice", error.message, true);
       message("host-lobby-notice", error.message, true);
     }
   }
 
-  function renderHostLobby(data) {
+  function renderHostGame(data) {
     const players = data.players || [];
 
-    $("host-player-count").textContent =
-      `${players.length} joueur${players.length > 1 ? "s" : ""} inscrit${players.length > 1 ? "s" : ""}`;
+    if (data.status === "lobby") {
+      $("host-game").classList.add("hidden");
+      $("host-lobby").classList.remove("hidden");
 
-    $("host-player-list").innerHTML = players.length
-      ? players.map((player) => `<li>${escapeHTML(player.name)}</li>`).join("")
-      : "<li>En attente des premiers joueurs…</li>";
+      $("host-player-count").textContent =
+        `${players.length} joueur${players.length > 1 ? "s" : ""} inscrit${players.length > 1 ? "s" : ""}`;
 
-    if (data.status !== "lobby") {
-      $("start-game").disabled = true;
-      $("start-game").textContent = "QUIZ LANCÉ";
-      message("host-lobby-notice", "La partie est lancée. L'épreuve arrive à l'étape suivante.");
-    } else {
+      $("host-player-list").innerHTML = players.length
+        ? players.map((player) => `<li>${escapeHTML(player.name)}</li>`).join("")
+        : "<li>En attente des premiers joueurs…</li>";
+
       $("start-game").disabled = players.length === 0;
-      $("start-game").textContent = "LANCER LE QUIZ";
-      message("host-lobby-notice", players.length
-        ? "Tous les joueurs sont affichés automatiquement."
-        : "Il faut au moins un joueur pour commencer.");
+      return;
     }
+
+    $("host-lobby").classList.add("hidden");
+    $("host-game").classList.remove("hidden");
+
+    const stage = data.current_stage;
+    const round = data.current_round || 1;
+
+    $("host-round-label").textContent = `PAQUET ${round} / 6`;
+
+    const stageTitles = {
+      smell: "ÉPREUVE D'ODORAT",
+      smell_reveal: "RÉVÉLATION — ODORAT",
+      taste: "ÉPREUVE DE GOÛT",
+      taste_reveal: "RÉVÉLATION — GOÛT"
+    };
+
+    $("host-stage-title").textContent = stageTitles[stage] || "ÉPREUVE";
+
+    const submitted = Number(data.submitted_count || 0);
+    $("host-submitted-count").textContent = `${submitted} / ${players.length}`;
+
+    $("host-game-player-list").innerHTML = players.map((player) => `
+      <li>
+        ${escapeHTML(player.name)}
+        <span>${player.submitted ? "✓ Réponse reçue" : "En attente…"}</span>
+      </li>
+    `).join("");
+
+    const revealButton = $("host-reveal");
+    const revealed = $("host-revealed-answers");
+    const nextButton = $("host-next-stage");
+
+    if (stage === "smell" || stage === "taste") {
+      revealed.classList.add("hidden");
+      revealButton.classList.remove("hidden");
+      revealButton.disabled = players.length === 0 || submitted < players.length;
+      revealButton.textContent = "RÉVÉLER LES RÉPONSES";
+      nextButton.classList.add("hidden");
+
+      message("host-game-notice",
+        submitted === players.length && players.length
+          ? "Tout le monde a répondu. Vous pouvez révéler les réponses."
+          : "En attente des réponses des joueurs…"
+      );
+    } else {
+      revealButton.classList.add("hidden");
+      revealed.classList.remove("hidden");
+
+      renderAnswers("host-answer-list", data.answers || []);
+
+      if (stage === "smell_reveal") {
+        nextButton.classList.remove("hidden");
+        nextButton.disabled = false;
+        nextButton.textContent = "PASSER À L'ÉPREUVE DU GOÛT";
+        message("host-game-notice", "Les réponses d'odorat sont affichées à tous.");
+      } else {
+        nextButton.classList.add("hidden");
+        message("host-game-notice",
+          "Les réponses de goût sont affichées. Le dévoilement des ingrédients et des points sera ajouté ensuite."
+        );
+      }
+    }
+  }
+
+  function renderAnswers(containerId, answers) {
+    const container = $(containerId);
+    if (!container) return;
+
+    container.innerHTML = answers.length
+      ? answers.map((entry) => `
+          <div class="answer-card">
+            <h4>${escapeHTML(entry.player_name)}</h4>
+            <ul>
+              ${(entry.answers || []).map((answer) =>
+                `<li>${escapeHTML(answer)}</li>`
+              ).join("")}
+            </ul>
+          </div>
+        `).join("")
+      : "<p>Aucune réponse à afficher.</p>";
   }
 
   $("start-game").addEventListener("click", async () => {
@@ -235,8 +322,7 @@
       });
 
       if (error) throw error;
-
-      await refreshHostLobby();
+      await refreshHostGame();
     } catch (error) {
       message("host-lobby-notice", error.message, true);
       button.disabled = false;
@@ -244,11 +330,112 @@
     }
   });
 
+  $("host-reveal").addEventListener("click", async () => {
+    if (!supabaseClient || !hostGameId) return;
+
+    const button = $("host-reveal");
+    button.disabled = true;
+    button.textContent = "RÉVÉLATION…";
+
+    try {
+      const { error } = await supabaseClient.rpc("brets_host_reveal", {
+        p_game_id: hostGameId
+      });
+
+      if (error) throw error;
+      await refreshHostGame();
+    } catch (error) {
+      message("host-game-notice", error.message, true);
+      button.disabled = false;
+      button.textContent = "RÉVÉLER LES RÉPONSES";
+    }
+  });
+
+  $("host-next-stage").addEventListener("click", async () => {
+    if (!supabaseClient || !hostGameId) return;
+
+    const button = $("host-next-stage");
+    button.disabled = true;
+    button.textContent = "CHARGEMENT…";
+
+    try {
+      const { error } = await supabaseClient.rpc("brets_host_advance_to_taste", {
+        p_game_id: hostGameId
+      });
+
+      if (error) throw error;
+      await refreshHostGame();
+    } catch (error) {
+      message("host-game-notice", error.message, true);
+      button.disabled = false;
+      button.textContent = "PASSER À L'ÉPREUVE DU GOÛT";
+    }
+  });
+
+  // -------------------------
   // JOUEURS
+  // -------------------------
 
   $("game-code").addEventListener("input", (event) => {
     event.target.value = event.target.value.replace(/\D/g, "").slice(0, 6);
   });
+
+  function renderAnswerFields(count, values = []) {
+    $("answer-count").textContent = count;
+
+    $("answer-fields").innerHTML = Array.from({ length: count }, (_, index) => `
+      <label class="field-label" for="answer-${index + 1}">
+        SAVEUR ${index + 1}
+      </label>
+      <input class="text-input answer-input"
+        id="answer-${index + 1}"
+        maxlength="100"
+        placeholder="Ce que tu sens…"
+        value="${escapeHTML(values[index] || "")}">
+    `).join("");
+
+    $("answer-minus").disabled = count <= 1;
+    $("answer-plus").disabled = count >= 5;
+  }
+
+  function changeAnswerCount(nextCount) {
+    const values = Array.from(
+      document.querySelectorAll(".answer-input"),
+      (input) => input.value
+    );
+
+    answerCount = Math.max(1, Math.min(5, nextCount));
+    renderAnswerFields(answerCount, values);
+  }
+
+  $("answer-minus").addEventListener("click", () => {
+    changeAnswerCount(answerCount - 1);
+  });
+
+  $("answer-plus").addEventListener("click", () => {
+    changeAnswerCount(answerCount + 1);
+  });
+
+  function showPlayerForm(stage) {
+    $("player-answer-form").classList.remove("hidden");
+    $("player-waiting").classList.add("hidden");
+    $("player-revealed").classList.add("hidden");
+
+    if (stage === "smell") {
+      answerCount = 1;
+      renderAnswerFields(answerCount);
+      $("question-title")?.replaceChildren();
+      $("player-stage-title").textContent = "ÉPREUVE D'ODORAT";
+      $("player-answer-form").querySelector(".question-title").textContent =
+        "COMBIEN DE SAVEURS SENS-TU ?";
+    } else {
+      answerCount = savedSmellCount;
+      renderAnswerFields(answerCount);
+      $("player-stage-title").textContent = "ÉPREUVE DE GOÛT";
+      $("player-answer-form").querySelector(".question-title").textContent =
+        "QUELS GOÛTS RECONNAIS-TU ?";
+    }
+  }
 
   $("join-game").addEventListener("click", async () => {
     if (!supabaseClient) {
@@ -281,7 +468,7 @@
 
       if (error) throw error;
 
-      const player = Array.isArray(data) ? data[0] : data;
+      const player = getGame(data);
 
       if (!player?.player_id || !player?.player_token || !player?.game_id) {
         throw new Error("La participation n'a pas pu être confirmée.");
@@ -303,11 +490,12 @@
 
       $("player-lobby-code").textContent = player.game_code;
       $("player-lobby-host").textContent = `Maître du jeu : ${player.host_name}`;
+
       $("player-lobby").classList.remove("hidden");
+      $("player-game").classList.add("hidden");
 
       message("player-notice", `Bienvenue ${name} ! Participation enregistrée.`);
-
-      startLobbyPolling(refreshPlayerLobby);
+      startPolling(refreshPlayerGame);
     } catch (error) {
       message("player-notice", error.message || "Impossible de rejoindre la partie.", true);
       button.disabled = false;
@@ -315,42 +503,145 @@
     }
   });
 
-  async function refreshPlayerLobby() {
+  async function refreshPlayerGame() {
     if (!supabaseClient || !playerSession) return;
 
     try {
-      const { data, error } = await supabaseClient.rpc("brets_get_lobby", {
+      const data = await getLobby(
+        playerSession.game_id,
+        playerSession.player_token
+      );
+      renderPlayerGame(data);
+    } catch (error) {
+      message("player-game-notice", error.message, true);
+      stopPolling();
+    }
+  }
+
+  function renderPlayerGame(data) {
+    const stage = data.current_stage;
+    const players = data.players || [];
+
+    if (data.status === "lobby") {
+      $("player-lobby").classList.remove("hidden");
+      $("player-game").classList.add("hidden");
+
+      $("player-count").textContent =
+        `${players.length} participant${players.length > 1 ? "s" : ""}`;
+
+      $("player-list").innerHTML = players.map((player) =>
+        `<li>${escapeHTML(player.name)}</li>`
+      ).join("");
+
+      message("player-lobby-status", "En attente du lancement par le maître du jeu…");
+      return;
+    }
+
+    $("player-lobby").classList.add("hidden");
+    $("player-game").classList.remove("hidden");
+
+    $("player-round-label").textContent =
+      `PAQUET ${data.current_round || 1} / 6`;
+
+    const titles = {
+      smell: "ÉPREUVE D'ODORAT",
+      smell_reveal: "RÉVÉLATION — ODORAT",
+      taste: "ÉPREUVE DE GOÛT",
+      taste_reveal: "RÉVÉLATION — GOÛT"
+    };
+
+    $("player-stage-title").textContent = titles[stage] || "ÉPREUVE";
+
+    if (stage !== currentPlayerStage) {
+      currentPlayerStage = stage;
+
+      if (stage === "smell" || stage === "taste") {
+        showPlayerForm(stage);
+      }
+    }
+
+    const me = players.find((player) => player.id === playerSession.player_id);
+
+    if (stage === "smell" || stage === "taste") {
+      if (me?.submitted) {
+        $("player-answer-form").classList.add("hidden");
+        $("player-waiting").classList.remove("hidden");
+        $("player-revealed").classList.add("hidden");
+      } else {
+        $("player-answer-form").classList.remove("hidden");
+        $("player-waiting").classList.add("hidden");
+        $("player-revealed").classList.add("hidden");
+      }
+
+      message("player-game-notice",
+        stage === "smell"
+          ? "Note les saveurs que tu arrives à sentir."
+          : "Goûte et note les saveurs que tu reconnais."
+      );
+    }
+
+    if (stage === "smell_reveal" || stage === "taste_reveal") {
+      $("player-answer-form").classList.add("hidden");
+      $("player-waiting").classList.add("hidden");
+      $("player-revealed").classList.remove("hidden");
+
+      renderAnswers("player-answer-list", data.answers || []);
+
+      $("player-reveal-message").textContent =
+        stage === "smell_reveal"
+          ? "Prépare-toi pour l'épreuve du goût !"
+          : "Les réponses de goût sont révélées. Le maître du jeu va poursuivre.";
+    }
+  }
+
+  $("submit-answers").addEventListener("click", async () => {
+    if (!supabaseClient || !playerSession) return;
+
+    const answers = Array.from(
+      document.querySelectorAll(".answer-input"),
+      (input) => input.value.trim()
+    );
+
+    if (answers.some((answer) => !answer)) {
+      message("player-game-notice", "Complète toutes les saveurs avant de valider.", true);
+      return;
+    }
+
+    const button = $("submit-answers");
+    button.disabled = true;
+    button.textContent = "ENREGISTREMENT…";
+
+    try {
+      const { error } = await supabaseClient.rpc("brets_submit_answers", {
         p_game_id: playerSession.game_id,
-        p_player_token: playerSession.player_token
+        p_player_token: playerSession.player_token,
+        p_answers: answers
       });
 
       if (error) throw error;
 
-      renderPlayerLobby(data);
+      if (currentPlayerStage === "smell") {
+        savedSmellCount = answers.length;
+        localStorage.setItem(
+          `brets_smell_count_${playerSession.game_id}_${playerSession.player_id}`,
+          String(savedSmellCount)
+        );
+      }
+
+      $("player-answer-form").classList.add("hidden");
+      $("player-waiting").classList.remove("hidden");
+      message("player-game-notice", "Réponses enregistrées. En attente des autres joueurs…");
     } catch (error) {
-      message("player-lobby-status", error.message, true);
-      stopLobbyPolling();
+      message("player-game-notice", error.message || "Erreur d'enregistrement.", true);
+    } finally {
+      button.disabled = false;
+      button.textContent = "VALIDER MES RÉPONSES";
     }
-  }
+  });
 
-  function renderPlayerLobby(data) {
-    const players = data.players || [];
-
-    $("player-count").textContent =
-      `${players.length} participant${players.length > 1 ? "s" : ""}`;
-
-    $("player-list").innerHTML = players.length
-      ? players.map((player) => `<li>${escapeHTML(player.name)}</li>`).join("")
-      : "<li>En attente des joueurs…</li>";
-
-    if (data.status !== "lobby") {
-      message("player-lobby-status", "Le maître du jeu a lancé la partie. Préparez-vous !");
-    } else {
-      message("player-lobby-status", "En attente du lancement par le maître du jeu…");
-    }
-  }
-
-  // RESTAURATION DE LA SESSION MAÎTRE
+  // -------------------------
+  // RESTAURATION DE SESSION
+  // -------------------------
 
   async function restoreSession() {
     if (!supabaseClient) {
@@ -383,4 +674,22 @@
   }
 
   restoreSession();
+
+  // Récupération du nombre de saveurs d'odorat pour le joueur.
+  // La session de joueur est conservée sur son téléphone.
+  try {
+    const keys = Object.keys(localStorage);
+    const savedKey = keys.find((key) => key.startsWith("brets_player_"));
+
+    if (savedKey) {
+      const saved = JSON.parse(localStorage.getItem(savedKey));
+      if (saved?.game_id && saved?.player_id) {
+        const countKey = `brets_smell_count_${saved.game_id}_${saved.player_id}`;
+        savedSmellCount = Number(localStorage.getItem(countKey)) || 1;
+        savedSmellCount = Math.max(1, Math.min(5, savedSmellCount));
+      }
+    }
+  } catch {
+    savedSmellCount = 1;
+  }
 })();

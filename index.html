@@ -72,6 +72,17 @@
       SE DÉCONNECTER
     </button>
   </div>
+  <div id="host-lobby" class="hidden lobby-box">
+  <h3>SALON D'ATTENTE</h3>
+  <p>CODE DE LA PARTIE</p>
+  <div id="host-lobby-code" class="game-code-display"></div>
+  <p class="lobby-count" id="host-player-count">0 joueur</p>
+  <ul id="host-player-list" class="player-list"></ul>
+  <button class="btn btn-primary btn-full" id="start-game">
+    LANCER LE QUIZ
+  </button>
+  <p class="notice" id="host-lobby-notice"></p>
+</div>
 
   <p class="notice" id="host-notice" aria-live="polite"></p>
 </section>
@@ -86,6 +97,17 @@
       <input class="text-input" id="player-name" maxlength="24" placeholder="Ex. Alex" autocomplete="given-name">
       <button class="btn btn-primary btn-full" id="join-game">REJOINDRE</button>
       <p class="notice" id="player-notice">Entrez le code affiché par le maître du jeu.</p>
+	  <div id="player-lobby" class="hidden lobby-box">
+  <h3>SALON D'ATTENTE</h3>
+  <p>PARTIE</p>
+  <div id="player-lobby-code" class="game-code-display"></div>
+  <p id="player-lobby-host"></p>
+  <p class="lobby-count" id="player-count"></p>
+  <ul id="player-list" class="player-list"></ul>
+  <p class="notice" id="player-lobby-status">
+    En attente du maître du jeu…
+  </p>
+</div>
     </section>
 
     <footer class="footer">BRETS QUIZ <span>•</span> À VOUS DE SENTIR !</footer>

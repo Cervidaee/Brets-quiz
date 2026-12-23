@@ -65,3 +65,59 @@ button:disabled {
   opacity: .6;
   cursor: wait;
 }
+.lobby-box {
+  margin-top: 28px;
+  padding: 20px;
+  border: 2px solid var(--black);
+  border-radius: 16px;
+  background: white;
+}
+
+.lobby-box h3 {
+  margin: 0 0 18px;
+  font-family: Bungee, sans-serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+}
+
+.lobby-box > p {
+  font-size: .72rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+.lobby-count {
+  margin: 20px 0 10px;
+  color: var(--orange);
+}
+
+.player-list {
+  list-style: none;
+  padding: 0;
+  margin: 12px 0;
+  display: grid;
+  gap: 8px;
+}
+
+.player-list li {
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #fff4d1;
+  font-weight: 800;
+}
+
+.player-list li::before {
+  content: "●";
+  color: var(--orange);
+  margin-right: 10px;
+}
+
+#host-lobby-notice {
+  color: var(--muted);
+}
+
+#player-lobby-host {
+  color: var(--muted);
+  letter-spacing: 0;
+  font-weight: 600;
+}

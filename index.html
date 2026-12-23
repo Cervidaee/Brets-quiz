@@ -83,7 +83,33 @@
   </button>
   <p class="notice" id="host-lobby-notice"></p>
 </div>
+<div id="host-game" class="hidden lobby-box">
+  <div class="eyebrow">MAÎTRE DU JEU</div>
+  <h3 id="host-stage-title">ÉPREUVE D'ODORAT</h3>
+  <p id="host-round-label">PAQUET 1 / 6</p>
 
+  <div class="game-progress">
+    <strong id="host-submitted-count">0 / 0</strong>
+    <span>JOUEURS ONT RÉPONDU</span>
+  </div>
+
+  <ul id="host-game-player-list" class="player-list"></ul>
+
+  <button class="btn btn-primary btn-full" id="host-reveal" disabled>
+    RÉVÉLER LES RÉPONSES
+  </button>
+
+  <div id="host-revealed-answers" class="hidden">
+    <h3>LES RÉPONSES</h3>
+    <div id="host-answer-list"></div>
+
+    <button class="btn btn-primary btn-full" id="host-next-stage">
+      PASSER À L'ÉTAPE SUIVANTE
+    </button>
+  </div>
+
+  <p class="notice" id="host-game-notice"></p>
+</div>
   <p class="notice" id="host-notice" aria-live="polite"></p>
 </section>
 
@@ -104,9 +130,45 @@
   <p id="player-lobby-host"></p>
   <p class="lobby-count" id="player-count"></p>
   <ul id="player-list" class="player-list"></ul>
-  <p class="notice" id="player-lobby-status">
+   <p class="notice" id="player-lobby-status">
     En attente du maître du jeu…
   </p>
+</div>
+
+<div id="player-game" class="hidden lobby-box">
+  <div class="eyebrow">À TOI DE JOUER</div>
+  <p id="player-round-label">PAQUET 1 / 6</p>
+
+  <h3 id="player-stage-title">ÉPREUVE D'ODORAT</h3>
+
+  <div id="player-answer-form">
+    <p class="question-title">COMBIEN DE SAVEURS SENS-TU ?</p>
+
+    <div class="answer-counter">
+      <button type="button" id="answer-minus" aria-label="Retirer une saveur">−</button>
+      <strong id="answer-count">1</strong>
+      <button type="button" id="answer-plus" aria-label="Ajouter une saveur">+</button>
+    </div>
+
+    <div id="answer-fields"></div>
+
+    <button class="btn btn-primary btn-full" id="submit-answers">
+      VALIDER MES RÉPONSES
+    </button>
+  </div>
+
+  <div id="player-waiting" class="hidden">
+    <h3>RÉPONSES ENREGISTRÉES !</h3>
+    <p>En attente des autres joueurs…</p>
+  </div>
+
+  <div id="player-revealed" class="hidden">
+    <h3>LES RÉPONSES DE TOUS</h3>
+    <div id="player-answer-list"></div>
+    <p id="player-reveal-message"></p>
+  </div>
+
+  <p class="notice" id="player-game-notice"></p>
 </div>
     </section>
 

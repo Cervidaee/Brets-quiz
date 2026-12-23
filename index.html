@@ -30,16 +30,51 @@
       <p class="micro-copy">6 PAQUETS · 2 ÉPREUVES · 1 CHAMPION</p>
     </section>
 
-    <section class="panel hidden" id="host-screen">
-      <button class="back-link" data-back>← ACCUEIL</button>
-      <div class="eyebrow">MODE ORGANISATEUR</div>
-      <h2>À VOUS<br><span class="gradient-text">DE JOUER.</span></h2>
-      <p class="section-copy">Lancez la partie et prenez les commandes.</p>
-      <label class="field-label" for="host-name">VOTRE PRÉNOM</label>
-      <input class="text-input" id="host-name" maxlength="24" placeholder="Ex. Camille" autocomplete="given-name">
-      <button class="btn btn-primary btn-full" id="create-game">CRÉER LA PARTIE</button>
-      <p class="notice" id="host-notice">La création et la synchronisation nécessiteront la configuration Supabase.</p>
-    </section>
+   <section class="panel hidden" id="host-screen">
+  <button class="back-link" data-back>← ACCUEIL</button>
+  <div class="eyebrow">MODE ORGANISATEUR</div>
+  <h2>À VOUS<br><span class="gradient-text">DE JOUER.</span></h2>
+
+  <div id="host-login-panel">
+    <p class="section-copy">Connectez-vous avec votre compte maître du jeu.</p>
+
+    <label class="field-label" for="host-email">ADRESSE E-MAIL</label>
+    <input class="text-input" id="host-email" type="email"
+      placeholder="Votre adresse e-mail" autocomplete="username">
+
+    <label class="field-label" for="host-password">MOT DE PASSE</label>
+    <input class="text-input" id="host-password" type="password"
+      placeholder="Votre mot de passe" autocomplete="current-password">
+
+    <button class="btn btn-primary btn-full" id="host-login">
+      SE CONNECTER
+    </button>
+  </div>
+
+  <div id="host-create-panel" class="hidden">
+    <p class="section-copy" id="host-connected"></p>
+
+    <label class="field-label" for="host-name">PRÉNOM DU MAÎTRE DU JEU</label>
+    <input class="text-input" id="host-name" maxlength="24"
+      placeholder="Ex. Mathieu" autocomplete="given-name">
+
+    <button class="btn btn-primary btn-full" id="create-game">
+      CRÉER LA PARTIE
+    </button>
+
+    <div id="created-game" class="hidden">
+      <p class="field-label">CODE DE LA PARTIE</p>
+      <p id="game-code-display" class="game-code-display"></p>
+      <p class="notice">Communiquez ce code aux joueurs pour qu'ils puissent rejoindre la partie.</p>
+    </div>
+
+    <button class="back-link" id="host-logout" type="button">
+      SE DÉCONNECTER
+    </button>
+  </div>
+
+  <p class="notice" id="host-notice" aria-live="polite"></p>
+</section>
 
     <section class="panel hidden" id="player-screen">
       <button class="back-link" data-back>← ACCUEIL</button>

@@ -48,3 +48,20 @@ h2 { font-size:clamp(2.7rem, 12vw, 4.4rem); margin-bottom:18px; }
 @media (min-width:600px) {
   .hero { padding-top:70px; padding-bottom:70px; }
 }
+.game-code-display {
+  margin: 12px 0;
+  padding: 20px 12px;
+  border: 2px dashed var(--orange);
+  border-radius: 14px;
+  background: #fff7df;
+  color: var(--black);
+  font-family: Bungee, sans-serif;
+  font-size: clamp(2.2rem, 12vw, 3.5rem);
+  letter-spacing: .12em;
+  text-align: center;
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+}

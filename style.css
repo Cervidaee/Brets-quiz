@@ -223,3 +223,84 @@ button:disabled {
   font-weight: 900;
   background: #fff4d1;
 }
+/* Mémo privé du maître du jeu — ordre des paquets */
+.tasting-memo {
+  margin: 18px 0 22px;
+  padding: 15px;
+  border: 2px solid var(--black);
+  border-radius: 14px;
+  background: #fff7df;
+}
+
+.tasting-memo h4 {
+  margin: 0 0 11px;
+  font-family: Bungee, sans-serif;
+  font-size: .9rem;
+  font-weight: 400;
+}
+
+.tasting-memo-list {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tasting-memo-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--white);
+  font-size: .82rem;
+  font-weight: 800;
+}
+
+.tasting-memo-list li::before {
+  content: none;
+}
+
+.tasting-number {
+  flex: 0 0 22px;
+  color: var(--muted);
+  font-weight: 900;
+}
+
+.tasting-flavor {
+  flex: 1;
+  min-width: 0;
+}
+
+.tasting-status {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: .58rem;
+  font-weight: 900;
+  letter-spacing: .04em;
+}
+
+.tasting-memo-list li.is-current {
+  border: 2px solid var(--black);
+  background: var(--yellow);
+}
+
+.tasting-memo-list li.is-current .tasting-status {
+  color: var(--black);
+}
+
+.tasting-memo-list li.is-done {
+  opacity: .55;
+  text-decoration: line-through;
+}
+
+.tasting-memo-list li.is-done .tasting-status {
+  text-decoration: none;
+}
+
+.tasting-memo-list li.is-upcoming {
+  opacity: .78;
+}

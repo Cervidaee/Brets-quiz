@@ -1,4 +1,3 @@
-
 (() => {
   const $ = (id) => document.getElementById(id);
   const screens = ["home-screen", "host-screen", "player-screen"];
@@ -26,6 +25,44 @@
   let currentPlayerStage = null;
   let answerCount = 1;
   let savedSmellCount = 1;
+
+  // Ordre réel des six paquets de dégustation.
+  const TASTING_ORDER = [
+    "Cèpes",
+    "Chèvre piment d’Espelette",
+    "Cheddar oignon de Roscoff",
+    "Miel moutarde",
+    "Cheddar Jalapeno",
+    "Sel vinaigre"
+  ];
+
+  function renderTastingMemo(currentRound) {
+    const list = $("host-tasting-order");
+    if (!list) return;
+
+    const round = Number(currentRound) || 1;
+    list.innerHTML = TASTING_ORDER.map((flavor, index) => {
+      const packetNumber = index + 1;
+      let state = "is-upcoming";
+      let status = "À VENIR";
+
+      if (packetNumber < round) {
+        state = "is-done";
+        status = "TERMINÉ";
+      } else if (packetNumber === round) {
+        state = "is-current";
+        status = "EN COURS";
+      }
+
+      return `
+        <li class="${state}">
+          <span class="tasting-number">${packetNumber}.</span>
+          <span class="tasting-flavor">${escapeHTML(flavor)}</span>
+          <span class="tasting-status">${status}</span>
+        </li>
+      `;
+    }).join("");
+  }
 
   if (configured && window.supabase?.createClient) {
     supabaseClient = window.supabase.createClient(
@@ -140,8 +177,7 @@
 
     setHostDisconnected();
   });
-
-  $("create-game").addEventListener("click", async () => {
+    $("create-game").addEventListener("click", async () => {
     if (!supabaseClient) {
       hostMessage("Supabase n'est pas configuré.", true);
       return;
@@ -235,6 +271,7 @@
     const round = data.current_round || 1;
 
     $("host-round-label").textContent = `PAQUET ${round} / 6`;
+    renderTastingMemo(round);
 
     const stageTitles = {
       smell: "ÉPREUVE D'ODORAT",
@@ -329,8 +366,7 @@
       button.textContent = "LANCER LE QUIZ";
     }
   });
-
-  $("host-reveal").addEventListener("click", async () => {
+    $("host-reveal").addEventListener("click", async () => {
     if (!supabaseClient || !hostGameId) return;
 
     const button = $("host-reveal");
@@ -492,7 +528,7 @@
       $("player-lobby-host").textContent = `Maître du jeu : ${player.host_name}`;
 
       $("player-lobby").classList.remove("hidden");
-	  $("player-join-panel").classList.add("hidden");
+      $("player-join-panel").classList.add("hidden");
       $("player-game").classList.add("hidden");
 
       message("player-notice", `Bienvenue ${name} ! Participation enregistrée.`);
@@ -518,8 +554,7 @@
       stopPolling();
     }
   }
-
-  function renderPlayerGame(data) {
+    function renderPlayerGame(data) {
     const stage = data.current_stage;
     const players = data.players || [];
 

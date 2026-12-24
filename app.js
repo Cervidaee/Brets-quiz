@@ -23,6 +23,7 @@
   let playerSession = null;
   let lobbyTimer = null;
   let currentPlayerStage = null;
+  let hostShowingResults = false;
   let answerCount = 1;
   let savedSmellCount = 1;
 
@@ -323,26 +324,33 @@
 } else {
   revealButton.classList.add("hidden");
   revealed.classList.remove("hidden");
-
   $("host-smell-reveal").classList.add("hidden");
-  $("host-results").classList.add("hidden");
-  $("host-taste-reveal").classList.remove("hidden");
 
-  const roundIngredients = window.BretsCorrection?.ingredients;
-  const flavor = roundIngredients?.[round - 1];
+  if (hostShowingResults) {
+    $("host-taste-reveal").classList.add("hidden");
+    $("host-results").classList.remove("hidden");
+  } else {
+    $("host-results").classList.add("hidden");
+    $("host-taste-reveal").classList.remove("hidden");
 
-  $("host-true-taste").textContent = flavor
-    ? flavor.name
-    : "Ingrédients indisponibles";
+    const roundIngredients = window.BretsCorrection?.ingredients;
+    const flavor = roundIngredients?.[round - 1];
 
-  $("host-show-scores").classList.remove("hidden");
-  $("host-show-scores").disabled = false;
-  $("host-show-scores").textContent = "VOIR LES SCORES";
+    $("host-true-taste").textContent = flavor
+      ? flavor.name
+      : "Ingrédients indisponibles";
+
+    $("host-show-scores").classList.remove("hidden");
+    $("host-show-scores").disabled = false;
+    $("host-show-scores").textContent = "VOIR LES SCORES";
+  }
 
   nextButton.classList.add("hidden");
 
   message("host-game-notice",
-    "Les réponses sont révélées. Consultez maintenant les scores."
+    hostShowingResults
+      ? "Scores calculés."
+      : "Les réponses sont révélées. Consultez maintenant les scores."
   );
 }
   }
@@ -516,7 +524,7 @@ $("host-show-scores").addEventListener("click", async () => {
 
     $("host-results-table").innerHTML =
       resultsHTML || "<p>Aucun joueur.</p>";
-
+	hostShowingResults = true;
     $("host-taste-reveal").classList.add("hidden");
     $("host-results").classList.remove("hidden");
 
@@ -553,10 +561,12 @@ $("host-next-round").addEventListener("click", async () => {
 
     if (error) throw error;
 
-    $("host-results").classList.add("hidden");
-    $("host-taste-reveal").classList.add("hidden");
+    hostShowingResults = false;
 
-    await refreshHostGame();
+$("host-results").classList.add("hidden");
+$("host-taste-reveal").classList.add("hidden");
+
+await refreshHostGame();
 
   } catch (error) {
     message("host-game-notice", error.message, true);

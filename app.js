@@ -721,9 +721,14 @@ await refreshHostGame();
       };
 
       localStorage.setItem(
-        `brets_player_${player.game_id}`,
-        JSON.stringify(playerSession)
-      );
+  `brets_player_${player.game_id}`,
+  JSON.stringify(playerSession)
+);
+
+localStorage.setItem(
+  "brets_active_player_session",
+  JSON.stringify(playerSession)
+);
 
       $("player-lobby-code").textContent = player.game_code;
       $("player-lobby-host").textContent = `Maître du jeu : ${player.host_name}`;
@@ -921,31 +926,64 @@ if (myTaste) {
   restoreSession();
 // Restauration automatique de la session du joueur
 try {
-  const keys = Object.keys(localStorage);
-  const savedKey = keys.find((key) =>
-    key.startsWith("brets_player_")
+  let saved = null;
+
+  // Priorité à la dernière session utilisée.
+  const activeSession = localStorage.getItem(
+    "brets_active_player_session"
   );
 
-  if (savedKey) {
-    const saved = JSON.parse(localStorage.getItem(savedKey));
+  if (activeSession) {
+    saved = JSON.parse(activeSession);
+  }
 
-    if (
-      saved?.game_id &&
-      saved?.player_id &&
-      saved?.player_token
-    ) {
-      playerSession = saved;
+  // Pour les téléphones déjà inscrits à la partie 047681.
+  if (!saved?.player_token || saved.game_code !== "047681") {
+    saved = null;
 
-      $("player-join-panel").classList.add("hidden");
-      $("player-lobby").classList.remove("hidden");
-      $("player-game").classList.add("hidden");
+    for (const key of Object.keys(localStorage)) {
+      if (!key.startsWith("brets_player_")) continue;
 
-      $("player-lobby-code").textContent = saved.game_code;
-      $("player-lobby-host").textContent =
-        `Maître du jeu : ${saved.host_name}`;
+      try {
+        const candidate = JSON.parse(localStorage.getItem(key));
 
-      startPolling(refreshPlayerGame);
+        if (
+          candidate?.game_id &&
+          candidate?.player_id &&
+          candidate?.player_token &&
+          candidate?.game_code === "047681"
+        ) {
+          saved = candidate;
+          break;
+        }
+      } catch {
+        // Ignore les sessions illisibles.
+      }
     }
+  }
+
+  if (
+    saved?.game_id &&
+    saved?.player_id &&
+    saved?.player_token
+  ) {
+    playerSession = saved;
+    currentPlayerStage = null;
+
+    localStorage.setItem(
+      "brets_active_player_session",
+      JSON.stringify(saved)
+    );
+
+    $("player-join-panel").classList.add("hidden");
+    $("player-lobby").classList.remove("hidden");
+    $("player-game").classList.add("hidden");
+
+    $("player-lobby-code").textContent = saved.game_code;
+    $("player-lobby-host").textContent =
+      `Maître du jeu : ${saved.host_name}`;
+
+    startPolling(refreshPlayerGame);
   }
 } catch (error) {
   console.error("Restauration de session impossible :", error);

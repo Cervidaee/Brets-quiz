@@ -355,3 +355,43 @@ button:disabled {
   font-weight: 900;
   text-align: center;
 }
+#player-revealed.player-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 24px;
+  background: #ffca05;
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  overflow-y: auto;
+}
+
+#player-my-taste {
+  width: 100%;
+}
+
+#player-my-taste ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+#player-my-taste li {
+  color: #000;
+  font-size: clamp(36px, 8vw, 82px);
+  font-weight: 900;
+  line-height: 1.1;
+  text-align: center;
+}

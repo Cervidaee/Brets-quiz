@@ -5,156 +5,156 @@
 
 (() => {
   const ingredients = [
-    {
-      name: "Chèvre – Piment d'Espelette",
-      targets: [
-        {
-          id: "chevre",
-          points: 2,
-          family: "fromage",
-          aliases: [
-            "chevre", "fromage de chevre", "fromage au chevre",
-            "fromage frais de chevre", "buche de chevre",
-            "buchette de chevre", "crottin de chevre",
-            "lait de chevre", "fromage caprin", "caprin",
-            "goat cheese"
-          ]
-        },
-        {
-          id: "espelette",
-          points: 2,
-          family: "piment",
-          aliases: [
-            "piment d espelette", "piment espelette",
-            "espelette", "piment basque",
-            "piment du pays basque", "poudre d espelette",
-            "piment rouge d espelette"
-          ]
-        }
-      ]
-    },
-    {
-      name: "Cheddar – Jalapeño",
-      targets: [
-        {
-          id: "cheddar",
-          points: 2,
-          family: "fromage",
-          aliases: [
-            "cheddar", "chedar", "cheddhar",
-            "fromage cheddar", "fromage au cheddar",
-            "cheddar cheese"
-          ]
-        },
-        {
-          id: "jalapeno",
-          points: 2,
-          family: "piment",
-          aliases: [
-            "jalapeno", "jalapenos", "piment jalapeno",
-            "piment jalapeno vert", "poivron jalapeno",
-            "piment mexicain", "piment vert mexicain"
-          ]
-        }
-      ]
-    },
-    {
-      name: "Cèpes",
-      targets: [
-        {
-          id: "cepe",
-          points: 2,
-          family: "champignon",
-          aliases: [
-            "cepe", "cepes", "cep", "boletus edulis",
-            "porcini", "champignon porcini",
-            "cepe de bordeaux", "bolet comestible"
-          ]
-        }
-      ]
-    },
-    {
-      name: "Cheddar – Oignon de Roscoff",
-      targets: [
-        {
-          id: "cheddar",
-          points: 2,
-          family: "fromage",
-          aliases: [
-            "cheddar", "chedar", "cheddhar",
-            "fromage cheddar", "fromage au cheddar"
-          ]
-        },
-        {
-          id: "roscoff",
-          points: 2,
-          family: "oignon",
-          aliases: [
-            "oignon de roscoff", "oignon roscoff",
-            "roscoff", "oignon rose de roscoff",
-            "oignon rose", "oignon rosé",
-            "oignon doux de roscoff",
-            "oignon breton", "oignon de bretagne",
-            "oignon roscof", "oignon roscov"
-          ]
-        }
-      ]
-    },
-    {
-      name: "Miel – Moutarde",
-      targets: [
-        {
-          id: "miel",
-          points: 2,
-          family: "sucre",
-          aliases: [
-            "miel", "miel liquide", "miel de fleurs",
-            "miel floral", "miel d acacia",
-            "miel toutes fleurs", "honey", "nectar"
-          ]
-        },
-        {
-          id: "moutarde",
-          points: 2,
-          family: "condiment",
-          aliases: [
-            "moutarde", "moutarde forte", "moutarde douce",
-            "moutarde de dijon", "moutarde ancienne",
-            "moutarde a l ancienne", "graines de moutarde",
-            "graine de moutarde", "moutarde jaune",
-            "mustard", "moutarde en grains"
-          ]
-        }
-      ]
-    },
-    {
-      name: "Sel – Vinaigre",
-      targets: [
-        {
-          id: "sel",
-          points: 2,
-          family: "assaisonnement",
-          aliases: [
-            "sel", "sel marin", "sel de mer", "sel fin",
-            "gros sel", "fleur de sel", "sel de guerande",
-            "sel gris", "sel alimentaire"
-          ]
-        },
-        {
-          id: "vinaigre",
-          points: 2,
-          family: "condiment",
-          aliases: [
-            "vinaigre", "vinaigre blanc", "vinaigre d alcool",
-            "vinaigre de cidre", "vinaigre de vin",
-            "vinaigre balsamique", "vinaigre de malt",
-            "vinaigre de pomme", "vinaigre alimentaire",
-            "vinaigre de table", "vinegar"
-          ]
-        }
-      ]
-    }
-  ];
+  {
+    name: "Cèpes",
+    targets: [
+      {
+        id: "cepe",
+        points: 2,
+        family: "champignon",
+        aliases: [
+          "cepe", "cepes", "cep", "boletus edulis",
+          "porcini", "champignon porcini",
+          "cepe de bordeaux", "bolet comestible"
+        ]
+      }
+    ]
+  },
+  {
+    name: "Chèvre – Piment d'Espelette",
+    targets: [
+      {
+        id: "chevre",
+        points: 2,
+        family: "fromage",
+        aliases: [
+          "chevre", "fromage de chevre", "fromage au chevre",
+          "fromage frais de chevre", "buche de chevre",
+          "buchette de chevre", "crottin de chevre",
+          "lait de chevre", "fromage caprin", "caprin",
+          "goat cheese"
+        ]
+      },
+      {
+        id: "espelette",
+        points: 2,
+        family: "piment",
+        aliases: [
+          "piment d espelette", "piment espelette",
+          "espelette", "piment basque",
+          "piment du pays basque", "poudre d espelette",
+          "piment rouge d espelette"
+        ]
+      }
+    ]
+  },
+  {
+    name: "Cheddar – Oignon de Roscoff",
+    targets: [
+      {
+        id: "cheddar",
+        points: 2,
+        family: "fromage",
+        aliases: [
+          "cheddar", "chedar", "cheddhar",
+          "fromage cheddar", "fromage au cheddar"
+        ]
+      },
+      {
+        id: "roscoff",
+        points: 2,
+        family: "oignon",
+        aliases: [
+          "oignon de roscoff", "oignon roscoff",
+          "roscoff", "oignon rose de roscoff",
+          "oignon rose", "oignon rosé",
+          "oignon doux de roscoff",
+          "oignon breton", "oignon de bretagne",
+          "oignon roscof", "oignon roscov"
+        ]
+      }
+    ]
+  },
+  {
+    name: "Miel – Moutarde",
+    targets: [
+      {
+        id: "miel",
+        points: 2,
+        family: "sucre",
+        aliases: [
+          "miel", "miel liquide", "miel de fleurs",
+          "miel floral", "miel d acacia",
+          "miel toutes fleurs", "honey", "nectar"
+        ]
+      },
+      {
+        id: "moutarde",
+        points: 2,
+        family: "condiment",
+        aliases: [
+          "moutarde", "moutarde forte", "moutarde douce",
+          "moutarde de dijon", "moutarde ancienne",
+          "moutarde a l ancienne", "graines de moutarde",
+          "graine de moutarde", "moutarde jaune",
+          "mustard", "moutarde en grains"
+        ]
+      }
+    ]
+  },
+  {
+    name: "Cheddar – Jalapeño",
+    targets: [
+      {
+        id: "cheddar",
+        points: 2,
+        family: "fromage",
+        aliases: [
+          "cheddar", "chedar", "cheddhar",
+          "fromage cheddar", "fromage au cheddar",
+          "cheddar cheese"
+        ]
+      },
+      {
+        id: "jalapeno",
+        points: 2,
+        family: "piment",
+        aliases: [
+          "jalapeno", "jalapenos", "piment jalapeno",
+          "piment jalapeno vert", "poivron jalapeno",
+          "piment mexicain", "piment vert mexicain"
+        ]
+      }
+    ]
+  },
+  {
+    name: "Sel – Vinaigre",
+    targets: [
+      {
+        id: "sel",
+        points: 2,
+        family: "assaisonnement",
+        aliases: [
+          "sel", "sel marin", "sel de mer", "sel fin",
+          "gros sel", "fleur de sel", "sel de guerande",
+          "sel gris", "sel alimentaire"
+        ]
+      },
+      {
+        id: "vinaigre",
+        points: 2,
+        family: "condiment",
+        aliases: [
+          "vinaigre", "vinaigre blanc", "vinaigre d alcool",
+          "vinaigre de cidre", "vinaigre de vin",
+          "vinaigre balsamique", "vinaigre de malt",
+          "vinaigre de pomme", "vinaigre alimentaire",
+          "vinaigre de table", "vinegar"
+        ]
+      }
+    ]
+  }
+];
 
   const families = {
     fromage: ["fromage", "fromages", "produit laitier", "produits laitiers", "lait"],

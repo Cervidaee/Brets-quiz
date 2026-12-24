@@ -297,7 +297,6 @@
     const nextButton = $("host-next-stage");
 
     if (stage === "smell" || stage === "taste") {
-		$("player-revealed").classList.remove("player-fullscreen");
   revealed.classList.add("hidden");
   revealButton.classList.remove("hidden");
   revealButton.disabled = players.length === 0 || submitted < players.length;
@@ -325,33 +324,57 @@
   revealButton.classList.add("hidden");
   revealed.classList.remove("hidden");
 
-  renderAnswers("host-answer-list", data.answers || []);
+  $("host-smell-reveal").classList.add("hidden");
+  $("host-results").classList.add("hidden");
+  $("host-taste-reveal").classList.remove("hidden");
+
+  const roundIngredients = window.BretsCorrection?.ingredients;
+  const flavor = roundIngredients?.[round - 1];
+
+  $("host-true-taste").textContent = flavor
+    ? flavor.name
+    : "Ingrédients indisponibles";
+
+  $("host-show-scores").classList.remove("hidden");
+  $("host-show-scores").disabled = false;
+  $("host-show-scores").textContent = "VOIR LES SCORES";
 
   nextButton.classList.add("hidden");
 
   message("host-game-notice",
-    "Les réponses de goût sont affichées. Le dévoilement des ingrédients et des points sera ajouté ensuite."
+    "Les réponses sont révélées. Consultez maintenant les scores."
   );
 }
   }
 
-  function renderAnswers(containerId, answers) {
-    const container = $(containerId);
-    if (!container) return;
+function renderAnswers(containerId, answers) {
+  const container = $(containerId);
+  if (!container) return;
 
-    container.innerHTML = answers.length
-      ? answers.map((entry) => `
-          <div class="answer-card">
-            <h4>${escapeHTML(entry.player_name)}</h4>
-            <ul>
-              ${(entry.answers || []).map((answer) =>
-                `<li>${escapeHTML(answer)}</li>`
-              ).join("")}
-            </ul>
-          </div>
-        `).join("")
-      : "<p>Aucune réponse à afficher.</p>";
+  if (!Array.isArray(answers) || answers.length === 0) {
+    container.innerHTML = "<p>Aucune réponse à afficher.</p>";
+    return;
   }
+
+  container.innerHTML = answers.map((entry) => {
+    const playerAnswers = Array.isArray(entry.taste_answers)
+      ? entry.taste_answers
+      : Array.isArray(entry.answers)
+        ? entry.answers
+        : [];
+
+    return `
+      <div class="answer-card">
+        <h4>${escapeHTML(entry.player_name || "Joueur")}</h4>
+        <ul>
+          ${playerAnswers.map((answer) =>
+            `<li>${escapeHTML(answer)}</li>`
+          ).join("")}
+        </ul>
+      </div>
+    `;
+  }).join("");
+}
 
   $("start-game").addEventListener("click", async () => {
     if (!supabaseClient || !hostGameId) return;
@@ -373,7 +396,8 @@
       button.textContent = "LANCER LE QUIZ";
     }
   });
-    $("host-reveal").addEventListener("click", async () => {
+
+$("host-reveal").addEventListener("click", async () => {
   if (!supabaseClient || !hostGameId) return;
 
   const button = $("host-reveal");
@@ -381,34 +405,27 @@
   button.textContent = "CHARGEMENT…";
 
   try {
-    // Vérifier l'étape actuelle.
     const lobby = await getLobby(hostGameId);
     const stage = lobby.current_stage;
 
     if (stage === "smell") {
-      // Terminer l'odorat.
       const { error: revealError } = await supabaseClient.rpc(
         "brets_host_reveal",
         { p_game_id: hostGameId }
       );
-
       if (revealError) throw revealError;
 
-      // Passer immédiatement à l'étape 2 : le goût.
       const { error: advanceError } = await supabaseClient.rpc(
         "brets_host_advance_to_taste",
         { p_game_id: hostGameId }
       );
-
       if (advanceError) throw advanceError;
 
     } else if (stage === "taste") {
-      // Révéler les réponses de goût.
       const { error } = await supabaseClient.rpc(
         "brets_host_reveal",
         { p_game_id: hostGameId }
       );
-
       if (error) throw error;
     }
 
@@ -421,6 +438,132 @@
   }
 });
 
+// -------------------------
+// SCORES ET PAQUET SUIVANT
+// -------------------------
+
+$("host-show-scores").addEventListener("click", async () => {
+  if (!supabaseClient || !hostGameId) return;
+
+  const button = $("host-show-scores");
+  button.disabled = true;
+  button.textContent = "CALCUL DES SCORES…";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "brets_host_get_results",
+      { p_game_id: hostGameId }
+    );
+
+    if (error) throw error;
+
+    if (!window.BretsCorrection) {
+      throw new Error("Le moteur de correction est introuvable.");
+    }
+
+    const round = Number(data.current_round);
+    const players = data.players || [];
+
+    const labels = {
+      cepe: "Cèpes",
+      chevre: "Chèvre",
+      espelette: "Piment d'Espelette",
+      cheddar: "Cheddar",
+      roscoff: "Oignon de Roscoff",
+      miel: "Miel",
+      moutarde: "Moutarde",
+      jalapeno: "Jalapeño",
+      sel: "Sel",
+      vinaigre: "Vinaigre"
+    };
+
+    const resultsHTML = players.map((player) => {
+      const result = window.BretsCorrection.score(
+        round,
+        player.taste_answers || []
+      );
+
+      const answers = (player.taste_answers || [])
+        .map(answer => escapeHTML(answer))
+        .join(", ");
+
+      const details = result.details.map((detail) => {
+        const status = detail.result === "exact"
+          ? "Exact"
+          : detail.result === "family"
+            ? "Famille"
+            : "Non trouvé";
+
+        return `
+          <li>
+            ${escapeHTML(labels[detail.ingredient] || detail.ingredient)}
+            — ${status} : ${detail.points} pt
+          </li>
+        `;
+      }).join("");
+
+      return `
+        <div class="answer-card">
+          <h3>${escapeHTML(player.player_name)}</h3>
+          <p>Réponses : ${answers || "Aucune"}</p>
+          <ul>${details}</ul>
+          <p>Ingrédients : ${result.ingredientPoints} pts</p>
+          <p>Bonus : ${result.bonus} pts</p>
+          <strong>TOTAL : ${result.total} points</strong>
+        </div>
+      `;
+    }).join("");
+
+    $("host-results-table").innerHTML =
+      resultsHTML || "<p>Aucun joueur.</p>";
+
+    $("host-taste-reveal").classList.add("hidden");
+    $("host-results").classList.remove("hidden");
+
+    if (round >= 6) {
+      $("host-next-round").disabled = true;
+      $("host-next-round").textContent = "QUIZ TERMINÉ";
+    } else {
+      $("host-next-round").disabled = false;
+      $("host-next-round").textContent = "PAQUET SUIVANT";
+    }
+
+    message("host-game-notice", "Scores calculés.");
+
+  } catch (error) {
+    message("host-game-notice", error.message, true);
+    button.disabled = false;
+    button.textContent = "VOIR LES SCORES";
+  }
+});
+
+
+$("host-next-round").addEventListener("click", async () => {
+  if (!supabaseClient || !hostGameId) return;
+
+  const button = $("host-next-round");
+  button.disabled = true;
+  button.textContent = "CHARGEMENT…";
+
+  try {
+    const { error } = await supabaseClient.rpc(
+      "brets_host_next_round",
+      { p_game_id: hostGameId }
+    );
+
+    if (error) throw error;
+
+    $("host-results").classList.add("hidden");
+    $("host-taste-reveal").classList.add("hidden");
+
+    await refreshHostGame();
+
+  } catch (error) {
+    message("host-game-notice", error.message, true);
+    button.disabled = false;
+    button.textContent = "PAQUET SUIVANT";
+  }
+});
 
 
   // -------------------------
@@ -607,6 +750,7 @@
       currentPlayerStage = stage;
 
       if (stage === "smell" || stage === "taste") {
+		  $("player-revealed").classList.remove("player-fullscreen");
         showPlayerForm(stage);
       }
     }
@@ -637,16 +781,19 @@
       $("player-waiting").classList.add("hidden");
       $("player-revealed").classList.remove("hidden");
 
-		renderAnswers("player-answer-list", data.my_taste_answers || []);
+		const myTaste = $("player-my-taste");
+const answers = Array.isArray(data.my_taste_answers)
+  ? data.my_taste_answers
+  : [];
 
-      const revealMessage = $("player-reveal-message");
-
-if (revealMessage) {
-  revealMessage.textContent = stage === "smell_reveal"
-    ? "Prépare-toi pour l'épreuve du goût !"
-    : "Les réponses de goût sont révélées. Le maître du jeu va poursuivre.";
+if (myTaste) {
+  myTaste.innerHTML = answers.length
+    ? `<ul>${answers.map(answer =>
+        `<li>${escapeHTML(answer)}</li>`
+      ).join("")}</ul>`
+    : "<p>Aucune réponse enregistrée.</p>";
 }
-    }
+ }
   }
 
   $("submit-answers").addEventListener("click", async () => {

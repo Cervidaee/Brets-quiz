@@ -320,7 +320,6 @@
   nextButton.classList.add("hidden");
 
   message("host-game-notice", "Passage à l'épreuve du goût…");
-
 } else {
   revealButton.classList.add("hidden");
   revealed.classList.remove("hidden");
@@ -638,10 +637,13 @@
 
       renderAnswers("player-answer-list", data.answers || []);
 
-      $("player-reveal-message").textContent =
-        stage === "smell_reveal"
-          ? "Prépare-toi pour l'épreuve du goût !"
-          : "Les réponses de goût sont révélées. Le maître du jeu va poursuivre.";
+      const revealMessage = $("player-reveal-message");
+
+if (revealMessage) {
+  revealMessage.textContent = stage === "smell_reveal"
+    ? "Prépare-toi pour l'épreuve du goût !"
+    : "Les réponses de goût sont révélées. Le maître du jeu va poursuivre.";
+}
     }
   }
 

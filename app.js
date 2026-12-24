@@ -112,13 +112,45 @@
     message("host-notice", text, error);
   }
 
-  function setHostConnected(user) {
-    $("host-login-panel").classList.add("hidden");
-    $("host-create-panel").classList.remove("hidden");
-    $("host-connected").textContent =
-      `Connecté : ${user.email || "Compte connecté"}`;
-    hostMessage("Vous pouvez maintenant créer une partie.");
+async function setHostConnected(user) {
+  $("host-login-panel").classList.add("hidden");
+  $("host-create-panel").classList.remove("hidden");
+
+  $("host-connected").textContent =
+    `Connecté : ${user.email || "Compte connecté"}`;
+
+  hostMessage("Recherche de votre partie en cours…");
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "brets_host_resume_game",
+      { p_game_code: "047681" }
+    );
+
+    if (error) throw error;
+
+    if (data && data.game_id) {
+      hostGameId = data.game_id;
+
+      $("game-code-display").textContent = data.game_code;
+      $("host-lobby-code").textContent = data.game_code;
+
+      $("created-game").classList.remove("hidden");
+      $("host-lobby").classList.remove("hidden");
+      $("host-game").classList.add("hidden");
+
+      hostShowingResults = false;
+
+      startPolling(refreshHostGame);
+
+      hostMessage("Partie 047681 retrouvée !");
+    } else {
+      hostMessage("Aucune partie à reprendre. Vous pouvez en créer une.");
+    }
+  } catch (error) {
+    hostMessage("Erreur de récupération : " + error.message, true);
   }
+}
 
   function setHostDisconnected() {
     stopPolling();

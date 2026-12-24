@@ -297,35 +297,42 @@
     const nextButton = $("host-next-stage");
 
     if (stage === "smell" || stage === "taste") {
-      revealed.classList.add("hidden");
-      revealButton.classList.remove("hidden");
-      revealButton.disabled = players.length === 0 || submitted < players.length;
-      revealButton.textContent = "RÉVÉLER LES RÉPONSES";
-      nextButton.classList.add("hidden");
+  revealed.classList.add("hidden");
+  revealButton.classList.remove("hidden");
+  revealButton.disabled = players.length === 0 || submitted < players.length;
+  revealButton.textContent = stage === "smell"
+    ? "ÉTAPE 2 — PASSER AU GOÛT"
+    : "RÉVÉLER LES RÉPONSES";
 
-      message("host-game-notice",
-        submitted === players.length && players.length
-          ? "Tout le monde a répondu. Vous pouvez révéler les réponses."
-          : "En attente des réponses des joueurs…"
-      );
-    } else {
-      revealButton.classList.add("hidden");
-      revealed.classList.remove("hidden");
+  nextButton.classList.add("hidden");
 
-      renderAnswers("host-answer-list", data.answers || []);
+  message("host-game-notice",
+    submitted === players.length && players.length
+      ? stage === "smell"
+        ? "Tout le monde a répondu à l'odorat. Vous pouvez passer à l'étape 2."
+        : "Tout le monde a répondu au goût. Vous pouvez révéler les réponses."
+      : "En attente des réponses des joueurs…"
+  );
 
-      if (stage === "smell_reveal") {
-        nextButton.classList.remove("hidden");
-        nextButton.disabled = false;
-        nextButton.textContent = "PASSER À L'ÉPREUVE DU GOÛT";
-        message("host-game-notice", "Les réponses d'odorat sont affichées à tous.");
-      } else {
-        nextButton.classList.add("hidden");
-        message("host-game-notice",
-          "Les réponses de goût sont affichées. Le dévoilement des ingrédients et des points sera ajouté ensuite."
-        );
-      }
-    }
+} else if (stage === "smell_reveal") {
+  revealButton.classList.add("hidden");
+  revealed.classList.add("hidden");
+  nextButton.classList.add("hidden");
+
+  message("host-game-notice", "Passage à l'épreuve du goût…");
+
+} else {
+  revealButton.classList.add("hidden");
+  revealed.classList.remove("hidden");
+
+  renderAnswers("host-answer-list", data.answers || []);
+
+  nextButton.classList.add("hidden");
+
+  message("host-game-notice",
+    "Les réponses de goût sont affichées. Le dévoilement des ingrédients et des points sera ajouté ensuite."
+  );
+}
   }
 
   function renderAnswers(containerId, answers) {
@@ -367,46 +374,54 @@
     }
   });
     $("host-reveal").addEventListener("click", async () => {
-    if (!supabaseClient || !hostGameId) return;
+  if (!supabaseClient || !hostGameId) return;
 
-    const button = $("host-reveal");
-    button.disabled = true;
-    button.textContent = "RÉVÉLATION…";
+  const button = $("host-reveal");
+  button.disabled = true;
+  button.textContent = "CHARGEMENT…";
 
-    try {
-      const { error } = await supabaseClient.rpc("brets_host_reveal", {
-        p_game_id: hostGameId
-      });
+  try {
+    // Vérifier l'étape actuelle.
+    const lobby = await getLobby(hostGameId);
+    const stage = lobby.current_stage;
+
+    if (stage === "smell") {
+      // Terminer l'odorat.
+      const { error: revealError } = await supabaseClient.rpc(
+        "brets_host_reveal",
+        { p_game_id: hostGameId }
+      );
+
+      if (revealError) throw revealError;
+
+      // Passer immédiatement à l'étape 2 : le goût.
+      const { error: advanceError } = await supabaseClient.rpc(
+        "brets_host_advance_to_taste",
+        { p_game_id: hostGameId }
+      );
+
+      if (advanceError) throw advanceError;
+
+    } else if (stage === "taste") {
+      // Révéler les réponses de goût.
+      const { error } = await supabaseClient.rpc(
+        "brets_host_reveal",
+        { p_game_id: hostGameId }
+      );
 
       if (error) throw error;
-      await refreshHostGame();
-    } catch (error) {
-      message("host-game-notice", error.message, true);
-      button.disabled = false;
-      button.textContent = "RÉVÉLER LES RÉPONSES";
     }
-  });
 
-  $("host-next-stage").addEventListener("click", async () => {
-    if (!supabaseClient || !hostGameId) return;
+    await refreshHostGame();
 
-    const button = $("host-next-stage");
-    button.disabled = true;
-    button.textContent = "CHARGEMENT…";
+  } catch (error) {
+    message("host-game-notice", error.message || "Une erreur est survenue.", true);
+    button.disabled = false;
+    button.textContent = "RÉESSAYER";
+  }
+});
 
-    try {
-      const { error } = await supabaseClient.rpc("brets_host_advance_to_taste", {
-        p_game_id: hostGameId
-      });
 
-      if (error) throw error;
-      await refreshHostGame();
-    } catch (error) {
-      message("host-game-notice", error.message, true);
-      button.disabled = false;
-      button.textContent = "PASSER À L'ÉPREUVE DU GOÛT";
-    }
-  });
 
   // -------------------------
   // JOUEURS

@@ -1143,12 +1143,37 @@
 
       // Priorité à la dernière session utilisée.
       const activeSession = localStorage.getItem(
-        "brets_active_player_session"
-      );
+  "brets_active_player_session"
+);
 
-      if (activeSession) {
-        saved = JSON.parse(activeSession);
-      }
+if (activeSession) {
+  saved = JSON.parse(activeSession);
+
+  if (
+    saved?.game_id &&
+    saved?.player_id &&
+    saved?.player_token
+  ) {
+    playerSession = saved;
+
+    const countKey =
+      `brets_smell_count_${saved.game_id}_${saved.player_id}`;
+
+    savedSmellCount = Number(localStorage.getItem(countKey)) || 1;
+    savedSmellCount = Math.max(1, Math.min(5, savedSmellCount));
+
+    $("player-join-panel").classList.add("hidden");
+    $("player-lobby").classList.remove("hidden");
+    $("player-game").classList.add("hidden");
+
+    $("player-lobby-code").textContent = saved.game_code;
+    $("player-lobby-host").textContent =
+      `Maître du jeu : ${saved.host_name || ""}`;
+
+    startPolling(refreshPlayerGame);
+    return;
+  }
+}
 
       // Recherche d'une ancienne session si nécessaire.
       if (
@@ -1231,7 +1256,15 @@
   // DÉMARRAGE
   // -------------------------
 
-  restorePlayerSession();
-  restoreSession();
+  // Laisser le joueur choisir sa partie après un rechargement.
+playerSession = null;
+currentPlayerStage = null;
+
+$("player-join-panel").classList.remove("hidden");
+$("player-lobby").classList.add("hidden");
+$("player-game").classList.add("hidden");
+
+// Conserver la restauration de la session du maître du jeu.
+restoreSession();
 
 })();

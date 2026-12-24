@@ -304,3 +304,54 @@ button:disabled {
 .tasting-memo-list li.is-upcoming {
   opacity: .78;
 }
+/* BRETS QUIZ — Révélation plein écran joueur */
+
+#player-revealed.player-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  width: 100vw;
+  height: 100vh;
+  min-height: 100dvh;
+
+  margin: 0;
+  padding: 30px;
+
+  background: #ffca05;
+  color: #000;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+#player-revealed.player-fullscreen #player-reveal-message {
+  display: none;
+}
+
+#player-revealed.player-fullscreen #player-answer-list {
+  width: 100%;
+  max-width: 900px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+#player-revealed.player-fullscreen #player-answer-list li {
+  color: #000;
+  font-size: clamp(32px, 7vw, 76px);
+  font-weight: 900;
+  text-align: center;
+}

@@ -297,6 +297,7 @@
     const nextButton = $("host-next-stage");
 
     if (stage === "smell" || stage === "taste") {
+		$("player-revealed").classList.remove("player-fullscreen");
   revealed.classList.add("hidden");
   revealButton.classList.remove("hidden");
   revealButton.disabled = players.length === 0 || submitted < players.length;
@@ -631,11 +632,12 @@
     }
 
     if (stage === "smell_reveal" || stage === "taste_reveal") {
+		$("player-revealed").classList.add("player-fullscreen");
       $("player-answer-form").classList.add("hidden");
       $("player-waiting").classList.add("hidden");
       $("player-revealed").classList.remove("hidden");
 
-      renderAnswers("player-answer-list", data.answers || []);
+		renderAnswers("player-answer-list", data.my_taste_answers || []);
 
       const revealMessage = $("player-reveal-message");
 

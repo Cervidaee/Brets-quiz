@@ -437,7 +437,7 @@ $("host-reveal").addEventListener("click", async () => {
       if (error) throw error;
     }
 
-    await refreshHostGame();
+    startPolling(refreshHostGame);
 
   } catch (error) {
     message("host-game-notice", error.message || "Une erreur est survenue.", true);
@@ -525,6 +525,7 @@ $("host-show-scores").addEventListener("click", async () => {
     $("host-results-table").innerHTML =
       resultsHTML || "<p>Aucun joueur.</p>";
 	hostShowingResults = true;
+	stopPolling();
     $("host-taste-reveal").classList.add("hidden");
     $("host-results").classList.remove("hidden");
 

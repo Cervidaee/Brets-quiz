@@ -119,12 +119,19 @@ async function setHostConnected(user) {
   $("host-connected").textContent =
     `Connecté : ${user.email || "Compte connecté"}`;
 
+  const savedGameCode = localStorage.getItem("brets_host_game_code");
+
+  if (!savedGameCode) {
+    hostMessage("Aucune partie mémorisée. Vous pouvez en créer une.");
+    return;
+  }
+
   hostMessage("Recherche de votre partie en cours…");
 
   try {
     const { data, error } = await supabaseClient.rpc(
       "brets_host_resume_game",
-      { p_game_code: "047681" }
+      { p_game_code: savedGameCode }
     );
 
     if (error) throw error;
@@ -140,10 +147,9 @@ async function setHostConnected(user) {
       $("host-game").classList.add("hidden");
 
       hostShowingResults = false;
-
       startPolling(refreshHostGame);
 
-      hostMessage("Partie 047681 retrouvée !");
+      hostMessage(`Partie ${data.game_code} retrouvée !`);
     } else {
       hostMessage("Aucune partie à reprendre. Vous pouvez en créer une.");
     }
@@ -238,7 +244,7 @@ async function setHostConnected(user) {
       if (!game?.game_id || !game?.game_code) {
         throw new Error("Les informations de la partie n'ont pas été reçues.");
       }
-
+localStorage.setItem("brets_host_game_code", game.game_code);
       hostGameId = game.game_id;
 
       $("game-code-display").textContent = game.game_code;
@@ -937,8 +943,8 @@ try {
     saved = JSON.parse(activeSession);
   }
 
-  // Pour les téléphones déjà inscrits à la partie 047681.
-  if (!saved?.player_token || saved.game_code !== "047681") {
+  // Recherche d'une ancienne session de joueur.
+  if (!saved?.player_token || !saved?.game_id || !saved?.player_id) {
     saved = null;
 
     for (const key of Object.keys(localStorage)) {
@@ -951,7 +957,7 @@ try {
           candidate?.game_id &&
           candidate?.player_id &&
           candidate?.player_token &&
-          candidate?.game_code === "047681"
+          candidate?.game_code
         ) {
           saved = candidate;
           break;

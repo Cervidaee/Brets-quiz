@@ -919,7 +919,37 @@ if (myTaste) {
   }
 
   restoreSession();
+// Restauration automatique de la session du joueur
+try {
+  const keys = Object.keys(localStorage);
+  const savedKey = keys.find((key) =>
+    key.startsWith("brets_player_")
+  );
 
+  if (savedKey) {
+    const saved = JSON.parse(localStorage.getItem(savedKey));
+
+    if (
+      saved?.game_id &&
+      saved?.player_id &&
+      saved?.player_token
+    ) {
+      playerSession = saved;
+
+      $("player-join-panel").classList.add("hidden");
+      $("player-lobby").classList.remove("hidden");
+      $("player-game").classList.add("hidden");
+
+      $("player-lobby-code").textContent = saved.game_code;
+      $("player-lobby-host").textContent =
+        `Maître du jeu : ${saved.host_name}`;
+
+      startPolling(refreshPlayerGame);
+    }
+  }
+} catch (error) {
+  console.error("Restauration de session impossible :", error);
+}
   // Récupération du nombre de saveurs d'odorat pour le joueur.
   // La session de joueur est conservée sur son téléphone.
   try {
